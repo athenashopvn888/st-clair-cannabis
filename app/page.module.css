@@ -538,6 +538,11 @@
   margin-bottom: 0;
 }
 
+.seoPanelText a {
+  color: #86efac;
+  font-weight: 700;
+}
+
 /* ── REVIEWS SHOWCASE ── */
 .reviewsSection {
   padding: 80px 0;

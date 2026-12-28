@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/visit`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/weed-dispensary-st-clair-west`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/24-hour-dispensary-st-clair-west`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
-    { url: `${BASE}/native-cigarettes-st-clair-west`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE}/native-cigarettes-st-clair-west`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/nicotine-vape-st-clair-west`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/games`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
   ];

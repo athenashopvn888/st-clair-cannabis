@@ -1,6 +1,9 @@
 import CigaretteSeasonalNotice from "./CigaretteSeasonalNotice";
 import CigaretteUnavailable from "./CigaretteUnavailable";
+import NativeCigaretteSeoPackage from "./NativeCigaretteSeoPackage";
+import cigStyles from "./NativeCigaretteSeoPackage.module.css";
 import { getCigaretteSnapshot } from "../lib/cigaretteFeed";
+import { NATIVE_CIGARETTE_FAQS } from "../lib/nativeCigaretteFaqs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "./Navbar";
@@ -25,23 +28,31 @@ export function localMetadata(path:string, kind:LocalKind):Metadata { const c=CO
 export default async function LocalIntentPage({path,kind}:{path:string;kind:LocalKind}) {
   const showCigarettes = kind === "cigarettes" ? (await getCigaretteSnapshot()).web.show : true;
   const c=COPY[kind]; const canonical=`${STC.base}${path}`;
-  const faqs=[
+  const faqs = kind === "cigarettes"
+    ? NATIVE_CIGARETTE_FAQS
+    : [
     {q:`Where is ${STC.name}?`,a:`${STC.name} is at ${STC.address}.`},
     {q:"What hours are posted?",a:`The site posts ${STC.hours}. Check the homepage for a current temporary notice before travelling.`},
     {q:`Where do I check the current ${c.categoryLabel}?`,a:`Use ${c.category}. Category and item pages are the current website board; this local guide does not reserve stock.`},
     {q:"Who can enter?",a:"Adults 19+ with valid government-issued photo ID."},
   ];
+  const breadcrumbName = kind === "cigarettes" ? "Native Cigarettes St Clair West" : c.title;
   const graph={"@context":"https://schema.org","@graph":[
     {"@type":"WebPage","@id":`${canonical}#webpage`,url:canonical,name:c.title,description:c.description,isPartOf:{"@id":`${STC.base}/#website`},about:{"@id":`${STC.base}/#store`},spatialCoverage:{"@type":"Place",name:"St Clair West, Toronto"}},
-    {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:STC.base},{"@type":"ListItem",position:2,name:c.title,item:canonical}]},
+    {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:STC.base},{"@type":"ListItem",position:2,name:breadcrumbName,item:canonical}]},
     {"@type":"FAQPage",mainEntity:faqs.map(f=>({"@type":"Question",name:f.q,acceptedAnswer:{"@type":"Answer",text:f.a}}))},
   ]};
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(graph).replace(/</g,"\\u003c")}}/><Navbar/>{kind==="cigarettes"&&!showCigarettes?<CigaretteUnavailable />:null}{kind==="cigarettes"&&<CigaretteSeasonalNotice sticky />}<main className={styles.main}>
-    <section className={styles.hero}><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.lede}>{c.intro}</p></section>
-    <section className={styles.nap}><h2>Store details</h2><p><strong>{STC.name}</strong><br/>{STC.address}<br/><a href={STC.tel}>{STC.phone}</a><br/>{STC.hours}</p><div className={styles.actions}><Link href={c.category}>Open the {c.categoryLabel}</Link><Link href="/guides">Browse name guides</Link><Link href="/visit">Plan a visit</Link></div></section>
-    <section><h2>{c.title}: the correct St Clair West lane</h2><p>{c.distinction} This route is written for the St Clair Avenue West corridor and the nearby Wychwood, Corso Italia, Oakwood Village, and Hillcrest areas already documented by the store. It does not invent a second address, delivery zone, product, or availability claim.</p><p>The homepage remains the main store hub. Use this page for local context, then use the linked category for what the website currently publishes. If one exact item is the reason for the trip, open its item page immediately before travelling or call {STC.phone}.</p></section>
-    <section><h2>How to use today&apos;s board</h2><ol className={styles.steps}><li><strong>Start with the correct lane.</strong> Open <Link href={c.category}>{c.categoryLabel}</Link>.</li><li><strong>Compare current listings.</strong> Product names and formats can rotate; do not rely on an older screenshot.</li><li><strong>Plan the walk-in.</strong> Confirm the address and posted schedule on <Link href="/visit">the visit page</Link>.</li><li><strong>Bring ID.</strong> The store is for adults 19+ with valid government-issued photo ID.</li></ol></section>
-    <section><h2>Nearby St Clair West context</h2><p>The store is on St Clair Avenue West. The local context used across this site is Wychwood, Corso Italia, Oakwood Village, Hillcrest, and Midtown West. Transit context is the 512 St Clair streetcar and local TTC routes. These references describe the established corridor; they are not claims about travel time, parking availability at a specific moment, or service outside the walk-in store.</p><div className={styles.actions}><Link href="/weed-dispensary-st-clair-west">St Clair West dispensary</Link><Link href="/24-hour-dispensary-st-clair-west">24-hour guide</Link><Link href="/native-cigarettes-st-clair-west">Native Cigarettes</Link><Link href="/nicotine-vape-st-clair-west">Nicotine Vape</Link></div></section>
-    <section><h2>Frequently asked questions</h2><div className={styles.faqList}>{faqs.map(f=><article key={f.q} className={styles.faqItem}><h3>{f.q}</h3><p>{f.a}</p></article>)}</div></section>
+    <section className={kind === "cigarettes" ? `${styles.hero} ${cigStyles.cigHero}` : styles.hero}>{kind === "cigarettes" ? <div className={cigStyles.cigHeroInner}><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={cigStyles.heroLead}>{c.intro}</p></div> : <><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.lede}>{c.intro}</p></>}</section>
+    <section className={kind === "cigarettes" ? cigStyles.legacy : styles.nap}><h2>Store details</h2><p><strong>{STC.name}</strong><br/>{STC.address}<br/><a href={STC.tel}>{STC.phone}</a><br/>{STC.hours}</p><div className={kind === "cigarettes" ? cigStyles.legacyActions : styles.actions}><Link href={c.category}>Open the {c.categoryLabel}</Link><Link href="/guides">Browse name guides</Link><Link href="/visit">Plan a visit</Link></div></section>
+    <section className={kind === "cigarettes" ? cigStyles.legacy : undefined}><h2>{c.title}: the correct St Clair West lane</h2><p>{c.distinction} This route is written for the St Clair Avenue West corridor and the nearby Wychwood, Corso Italia, Oakwood Village, and Hillcrest areas already documented by the store. It does not invent a second address, delivery zone, product, or availability claim.</p><p>The homepage remains the main store hub. Use this page for local context, then use the linked category for what the website currently publishes. If one exact item is the reason for the trip, open its item page immediately before travelling or call {STC.phone}.</p></section>
+    <section className={kind === "cigarettes" ? cigStyles.legacy : undefined}><h2>How to use today&apos;s board</h2><ol className={kind === "cigarettes" ? cigStyles.steps : styles.steps}><li><strong>Start with the correct lane.</strong> Open <Link href={c.category}>{c.categoryLabel}</Link>.</li><li><strong>Compare current listings.</strong> Product names and formats can rotate; do not rely on an older screenshot.</li><li><strong>Plan the walk-in.</strong> Confirm the address and posted schedule on <Link href="/visit">the visit page</Link>.</li><li><strong>Bring ID.</strong> The store is for adults 19+ with valid government-issued photo ID.</li></ol></section>
+    <section className={kind === "cigarettes" ? cigStyles.legacy : undefined}><h2>Nearby St Clair West context</h2><p>The store is on St Clair Avenue West. The local context used across this site is Wychwood, Corso Italia, Oakwood Village, Hillcrest, and Midtown West. Transit context is the 512 St Clair streetcar and local TTC routes. These references describe the established corridor; they are not claims about travel time, parking availability at a specific moment, or service outside the walk-in store.</p><div className={kind === "cigarettes" ? cigStyles.legacyActions : styles.actions}><Link href="/weed-dispensary-st-clair-west">St Clair West dispensary</Link><Link href="/24-hour-dispensary-st-clair-west">24-hour guide</Link><Link href="/native-cigarettes-st-clair-west">Native Cigarettes</Link><Link href="/nicotine-vape-st-clair-west">Nicotine Vape</Link></div></section>
+    {kind === "cigarettes" ? <NativeCigaretteSeoPackage showCigarettes={showCigarettes} /> : null}
+    {kind === "cigarettes" ? (
+      <section className={cigStyles.wrap}><h2>Frequently asked questions</h2>{faqs.map((f) => <details key={f.q} className={cigStyles.faqItem}><summary className={cigStyles.faqQuestion}>{f.q}</summary><p className={cigStyles.faqAnswer}>{f.a}</p></details>)}</section>
+    ) : (
+      <section><h2>Frequently asked questions</h2><div className={styles.faqList}>{faqs.map(f=><article key={f.q} className={styles.faqItem}><h3>{f.q}</h3><p>{f.a}</p></article>)}</div></section>
+    )}
   </main><Footer/></>;
 }

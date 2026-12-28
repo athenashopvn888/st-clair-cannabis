@@ -324,6 +324,7 @@ export default function HomePage() {
             </p>
             <p className={styles.seoPanelText}>
               The menu keeps flower, Native Cigarettes, Nicotine Vape, and THC Vape in clearly labelled lanes. Use the Resource Centre and name guides for background, then move to today&apos;s category board for the current listing. Nicotine is addictive; nicotine products are kept separate from THC vape products.
+              {showCigarettes ? <> Walk-in Native Cigarettes packs and cartons are listed on the <Link href="/native-cigarettes-st-clair-west">Native Cigarettes St Clair West</Link> guide.</> : null}
             </p>
           </div>
         </div>
